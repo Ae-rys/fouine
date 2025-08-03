@@ -1,0 +1,1 @@
+let x = [0;1;2] in let a::b = x in prInt a

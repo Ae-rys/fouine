@@ -1,0 +1,235 @@
+\documentclass{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel} %% installer texlive-lang-french pour cela
+\usepackage{graphicx}
+
+\graphicspath{ {./images_beamer/} }
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible
+}
+
+\title{Une fouine presque parfaite}
+\author{Jarod et Estéban}
+\institute{et amour (la fouine a été faite avec amour)}
+\date{23 mai 2025}
+\titlegraphic{\includegraphics[width=5cm]{drawing_weasel.jpg}} 
+
+
+\begin{document}
+
+\maketitle
+
+
+\section{Généralités fouinesques}
+\begin{frame}
+  \sectionpage
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{generalites.jpg}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}{Généralités fouinesques}
+
+Ce qui a été fait :
+\pause
+  \begin{itemize}
+
+  \item fouine avec couples, motifs, tuples, amour,  typage monomorphe \& polymorphe avec union-find (sans continuations/types algébriques)
+  \end{itemize}
+
+\quad
+
+\pause
+Ce qu'on a appris :
+\begin{itemize}
+\pause
+    \item Gitlab
+\pause
+    \item les bienfaits d'expliquer son code
+\pause
+    \item comment la fouine fouine dans le code
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Nous avons bien ri - P'tite anecdote}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{fouinard.png}
+    \caption{La fouine quand Jarod est venu la sauver 30 min après le rendu 1}
+    \end{figure}
+  
+\end{frame}
+
+\section{Particularités de notre fouine}
+
+\begin{frame}
+  \sectionpage
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{beautiful.jpg}
+    \end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Particularités de notre fouine}
+
+Notre type valeur :
+\begin{lstlisting}[language=Caml]
+type valeur = 
+  | VI_v of int 
+  ...
+  | VL_v of valeur list 
+  ...
+  | F_v of string*expr*((string,valeur) Hashtbl.t)*(string*valeur) option 
+
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Particularités de notre fouine}
+
+Nos types expr \& motif :
+\begin{lstlisting}[language=Caml]
+and expr =
+  | VI of int
+  ...
+  | Binary_op of binop*expr*expr
+  | Tuple of expr*expr*expr list * bool
+  | Let_in of motif*expr*expr*bool
+  ...
+  | Match_with of expr*(motif*expr) list
+
+and motif =
+  ...
+  | Tuple_m of motif*motif*motif list * bool
+
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Particularités de notre fouine}
+
+Nos types créés pour le typage :
+\begin{lstlisting}[language=Caml]
+type t = 
+  | VI_t
+  ...
+  | Exception_t of t (*toujours E of int*)
+
+type problem = (t * t) list
+
+type problem_extended = problem * t (* (contraintes, type de la formule totale) *)
+
+type t_schema = var list * t (*pour le polymorphisme*)
+
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{}
+
+\begin{lstlisting}[language=Caml][small]
+let f = fun x -> x in
+f 3; f true
+\end{lstlisting}
+
+\begin{lstlisting}[language=Caml][]
+Affichage des contraintes : ----------------------
+(X2 = int); 
+(X3 = int); 
+((X4 -> X4) = (bool -> X5)); 
+( - : X5)
+
+Affichage de l'unification : ----------------------
+(X5 = bool); 
+(X4 = bool); 
+(X3 = int); 
+(X2 = int); 
+( - : bool)
+
+Affichage des types : -----------------------------
+f : forall X1, (X1 -> X1)
+- : bool
+\end{lstlisting}
+\end{frame}
+
+\section{Conclusions}
+
+\begin{frame}
+  \sectionpage
+  \quad
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{weasel_ccl.jpg}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Conclusions}
+
+ Ce qu'il reste à améliorer :
+\pause
+  \begin{itemize}
+  \item la complexité \& la structure du code
+  \end{itemize}
+
+\quad 
+
+\pause
+Ce qui pourrait être ajouté :
+\begin{itemize}
+\pause
+  \item types algébriques
+\pause
+  \item évaluation par continuations
+\end{itemize}
+
+\quad
+
+\pause
+Ce qui devrait être totalement repris :
+\pause
+\begin{itemize}
+  \item le cours d'algèbre 2
+\end{itemize}
+
+\quad
+
+\pause
+Ce qui a été le plus difficile :
+\begin{itemize}
+\pause
+  \item la gestion des parenthèses dans les tuples
+\pause
+  \item l'utilisation de gitlab
+\pause
+  \item le cours d'algèbre 2
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{}
+
+\begin{center}
+  Merci pour votre attention !
+\end{center}
+
+
+\end{frame}
+
+\end{document}
+
+
+

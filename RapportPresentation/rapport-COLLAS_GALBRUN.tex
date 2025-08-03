@@ -1,0 +1,141 @@
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+
+\title{Notre projet : une fouine qui comprend OCaml}
+\author{Estéban Collas et Jarod Galbrun}
+\date{ENS Lyon}
+
+\newcommand{\litt}{\alpha}
+\newcommand{\non}[1]{\overline{#1}}
+
+\begin{document}
+
+\maketitle
+
+\section{Ce qu'on a fait}
+
+On a construit un programme qu'on a appelé \textbf{la fouine}. Elle lit un fichier et essaye de voir si c'est une vraie expression OCaml. Si c'est bon, elle regarde si elle est bien typée (même avec du polymorphisme !) et elle calcule sa valeur. Elle fait son boulot mieux qu'un étudiant à 3h du matin.
+
+On a essayé de faire du typage polymorphe pour un petit langage fonctionnel. On s'est beaucoup inspiré du cours de Programmation Fonctionnelle de notre prof Daniel Hirshkoff, qui s'est lui-même probablement inspiré de ~\cite{10.1145/365230.365257}.
+
+Les consignes pour lancer le programme sont données dans la partie 4.
+
+\section{Comment notre code est organisé}
+
+Le projet est divisé en dossiers :
+
+\subsection*{Dossier \texttt{bin}}
+\begin{itemize}
+  \item \texttt{expr.ml} : contient les types pour les expressions, les types et les motifs.
+  \item \texttt{eval.ml} : sert à évaluer les expressions. Avec amour (et des erreurs parfois).
+  \item \texttt{contraintes.ml} et \texttt{contraintes\_poly.ml} : génèrent les contraintes de typage (avec ou sans polymorphisme). 
+  \item \texttt{unification.ml} : résout les contraintes de typage. 
+  \item \texttt{lexer.mll} et \texttt{parser.mly} : ce sont les fichiers pour comprendre le code écrit par l'utilisateur.
+\end{itemize}
+
+\subsection*{Dossier \texttt{lib}}
+\begin{itemize}
+  \item \texttt{fouine.ml} : c'est le fichier principal qu'on utilise pour lancer la fouine.
+\end{itemize}
+
+\subsection*{Dossier \texttt{test}}
+\begin{itemize}
+  \item \texttt{prof} : les tests donnés par le prof. 
+  \item \texttt{persos} : nos propres tests. 
+  \item \texttt{persos/Type\_checking} : tests qui vérifient surtout le typage. C'est le pied!
+\end{itemize}
+
+\subsection*{Quelques détails importants}
+On a fait de nombreux choix sur la manière de représenter les expressions. Par exemple, on utilise des \texttt{Hashtbl.t} pour les variables et un gros tableau pour simuler la mémoire (avec les références). 
+
+\subsection*{À propos du parser}
+Le parser (\texttt{parser.mly}) travaille avec le lexer, qui est plus simple . C'est dans le parser qu'on dit ce qu'on accepte comme expression, comme motifs ou des arguments de fonction. C'est ici que débute la compréhension du langage Ocaml.
+
+\subsection*{À propos d'\texttt{expr.ml}}
+On a modélisé les expressions classiques d'OCaml : \texttt{let}, \texttt{match}, \texttt{try}, etc. Puisque les fonctions qu'on met comme valeur peuvent ne pas être complètes (exemple : \texttt{fun x -> x + y}), on définit les valeurs d'une fonction comme une expression et son environnement.
+
+\subsection*{À propos d'\texttt{eval.ml}}
+Après avoir choisi des types correctes, l'évaluation se fait plutôt bien. Il y a quand même quelques risques : nous avons dû faire attention à ne pas mélanger les environnements entre les appels. Pour les fonctions récursives, on s'y est pris avec soin
+
+\subsection*{Fonctionnement du typage}
+On donne à chaque expression un "terme" qui représente son type. Puis on crée des contraintes de la forme (t1,t2) signifiant t1 = t2. Un problème est alors la donnée d'une liste de contraintes et du type de sortie de l'expression.
+
+\textbf{Typage simple :} on regarde les expressions et on génère les contraintes qu'on résout ensuite.
+
+\textbf{Polymorphisme :} Pour chaque terme, on lui ajoute l'ensemble des variables généralisables (les Xi que l'on peut remplacer par forall, Xi). Quand on voit \texttt{let x = e1 in e2}, on généralise le type de \texttt{e1}, et on ne généralise pas dans les arguments de fonctions. On indique le polymorphisme en écrivant "forall Xi, ..." devant les types polymorphes.
+
+Dans les deux cas, l'unification donne simplement une correspondance entre les Xi et les types associés. Dans le cas monomorphe, on a ensuite un dictionnaire qui dit le type de quels Xi afficher, et sous quel nom. Dans le cas polymorphe, on a ça, mais parfois, le dictionnaire dira d'afficher un type composé (comme "forall Xj, Xi $\rightarrow$ Xj" par exemple), et la fonction d'affichage va alors aller chercher les bons Xk dans le résultat de l'unification pour donner le type attendu.
+
+Notre polymorphisme passe nos tests à nous, mais pas certains tests tordus d'Amaury (cf. "test/Type\_checking/T8-hard/everything\_id.ml"). On a choisi de généraliser ssi il n'y a ni application ni ref dans le e1 de "let m = e1 in e2".
+
+\section{Les difficultées rencontrées et ce qu'on n'a pas fini}
+
+On a appris à utiliser \textbf{GitLab}, et les joies de (\texttt{git merge}, \texttt{git fetch}, \texttt{git deadly-command}.). Heureusement, on est resté copains.
+
+On a eu des soucis avec le \textbf{parser} et les \textbf{priorités} notemment pour les priorités de réductions de l'automate. Il paraît que ça arrive même aux meilleurs. Nous, on a pleuré.
+
+Notre fouine marche bien (on pense), mais il y a sûrement des cas qui ne marchent pas à cause du manque de tests. Si vous trouvez un bug, gardez-le pour vous, svp.
+
+Le typage algébrique n'est pas fait. Il faudrait encore plus de tests. Et la fouine a bien mérité une sieste.
+
+\section{Comment compiler le projet}
+
+On utilise \texttt{dune} (parce qu'on est modernes).
+\begin{itemize}
+  \item \texttt{dune build} : pour construire le projet.
+  \item \texttt{./fouine [nom-du-fichier] -[options]} : lance la fouine.
+  \item \texttt{./autotest.sh [options] fouine} : lance des tests automatiquement.
+\end{itemize}
+
+\subsection*{Options possibles pour \texttt{fouine}}
+\begin{itemize}
+  \item \texttt{showsrc} : affiche le contenu du fichier. Parce que lire, c'est bien.
+  \item \texttt{debug} : montre le code, le problème de typage et l'unification. Le mode panique.
+  \item \texttt{monotype} : fait du typage sans polymorphisme. Pour les jours sans inspiration.
+  \item \texttt{notypes} : ignore complètement le typage. YOLO.
+\end{itemize}
+
+\subsection*{Options pour \texttt{autotest.sh}}
+\begin{itemize}
+  \item \texttt{i} (pour \texttt{i} entre 1 et 7) : lance les tests du professeur.
+  \item \texttt{E} : lance tous nos tests perso. 
+  \item \texttt{T} : teste le typage simple.
+  \item \texttt{TP} : teste le typage polymorphe.
+\end{itemize}
+
+\section{Qui a fait quoi ?}
+
+Le travail semble avoir été partagé équitablement
+
+\subsection*{Première partie : parsing et évaluation}
+On a tout fait main dans la main, ce qui a aidé, mais a aussi causé quelques conflits de code.  Mais tout va bien.
+
+\begin{enumerate}
+  \item Estéban a codé \texttt{let .. in ..} et \texttt{fun .. -> ..}
+  \item Jarod a fait \texttt{let rec f ..}
+  \item Estéban a ajouté les références
+  \item Estéban a géré les tuples, les exceptions et \texttt{try with}
+  \item Jarod a géré les listes et \texttt{match with}
+  \item Estéban a codé l'affichage 
+  \item Estéban et Jarod ont pleuré sur les tuples.
+\end{enumerate}
+
+Même si cela semble linéaire, le code a souvent été refait tout au long du projet. 
+
+\subsection*{Deuxième partie : le typage}
+C'était plus divisé. Par exemple, Estéban a fait \texttt{contraintes\_poly.ml} et Jarod ne sait pas trop comment ça marche. Étonnement, ça n'a pas empêché que l'on s'aide à surmonter nos difficultés. Il semble toutefois qu'Estéban ait plus travaillé.
+Voici la liste des tâches effectuées
+\begin{itemize}
+  \item Contraintes (\texttt{contraintes.ml}) : Estéban
+  \item Affichage (\texttt{affichage.ml}) : Estéban
+  \item Unification (\texttt{unification.ml}) : Jarod 
+  \item Fonction \texttt{unify2} : Jarod
+  \item Polymorphisme (\texttt{contraintes\_poly.ml}) : Estéban, dans un moment d'inspiration divine
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{ex-biblio}
+
+\end{document}

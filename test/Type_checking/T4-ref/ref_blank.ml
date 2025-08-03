@@ -1,0 +1,1 @@
+ref (ref 0) := ref 1; let x = ref (if true then 0 else 1) in prInt !x

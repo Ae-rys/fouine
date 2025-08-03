@@ -1,0 +1,1 @@
+try raise (E 2) with (E true) -> prInt 1

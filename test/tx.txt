@@ -1,0 +1,11 @@
+Tuples, 
+Match _ with _
+
+fun/let -> motif
+
+
+Inférence de type. => Lire la doc, etc
+
+Partiel Vendredi ! 
+
+C'est super !

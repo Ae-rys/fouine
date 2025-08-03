@@ -1,0 +1,1 @@
+let x = true in try raise (E 3); prInt 1 with E x -> 2

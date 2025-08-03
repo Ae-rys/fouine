@@ -1,0 +1,1 @@
+let id x = x in fun f -> f (id 3) (id false)

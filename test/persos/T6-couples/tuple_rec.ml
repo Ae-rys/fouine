@@ -1,0 +1,1 @@
+let rec f = (prInt 3; fun x -> 0) in (f 1; f 1)
